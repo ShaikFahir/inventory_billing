@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Billing</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        body {
+            background-color: #f0f2f5;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .billing-container {
+            width: 400px;
+            margin: 60px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        h2, h3 {
+            text-align: center;
+            color: #343a40;
+        }
+
+        input[type="text"], input[type="number"] {
+            width: 100%;
+            padding: 10px;
+            margin: 12px 0;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #28a745;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #218838;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            padding: 10px;
+            border: 1px solid #dee2e6;
+            text-align: center;
+        }
+
+        th {
+            background-color: #007bff;
+            color: white;
+        }
+
+        .btn-danger {
+            display: inline-block;
+            margin-top: 15px;
+            background-color: #dc3545;
+            color: white;
+            padding: 10px 16px;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+
+        .btn-danger:hover {
+            background-color: #c82333;
+        }
+
+        .flash-messages {
+            color: #dc3545;
+            text-align: center;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="billing-container">
+        <h2>Billing System</h2>
+
+        <!-- Flash messages -->
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for message in messages %}
+                        <div>{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <form method="POST" action="/add_to_cart">
+            <input type="text" name="search_term" placeholder="Enter Product Name or Category" required>
+            <input type="number" name="quantity" min="1" value="1" required>
+            <button type="submit">Add to Bill</button>
+        </form>
+
+        {% if cart %}
+            <h3>Bill Summary</h3>
+            <table>
+                <tr>
+                    <th>Name</th><th>Qty</th><th>Price</th><th>Total</th>
+                </tr>
+                {% for item in cart %}
+                    <tr>
+                        <td>{{ item.name if item.name else item['name'] }}</td>
+                        <td>{{ item.quantity if item.quantity else item['quantity'] }}</td>
+                        <td>₹{{ "%.2f"|format(item.price if item.price else item['price']) }}</td>
+                        <td>₹{{ "%.2f"|format((item.price if item.price else item['price']) * (item.quantity if item.quantity else item['quantity'])) }}</td>
+                    </tr>
+                {% endfor %}
+                <tr>
+                    <td colspan="3"><strong>Grand Total</strong></td>
+                    <td><strong>₹{{ "%.2f"|format(grand_total) }}</strong></td>
+                </tr>
+            </table>
+            <div style="text-align: center;">
+                <a href="/clear_cart" class="btn-danger">Clear Cart</a>
+            </div>
+        {% endif %}
+    </div>
+</body>
+</html>
